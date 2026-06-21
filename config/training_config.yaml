@@ -1,0 +1,55 @@
+# Mẫu cấu hình huấn luyện HopeGait.
+#
+# Thứ tự phân giải (ưu tiên cao nhất trước):
+#   1. Biến môi trường HOPEGAIT_*
+#   2. File YAML này (đường dẫn có thể ghi đè qua HOPEGAIT_CONFIG_PATH)
+#   3. Giá trị mặc định trong mã ở src/config.py
+#
+# Mọi khóa đều tùy chọn — bất kỳ thứ gì không đặt sẽ lùi về giá trị mặc định trong mã.
+
+# --- Pipeline tín hiệu / đặc trưng ---
+raw_sampling_rate: 128.0
+sampling_rate: 64.0
+window_sizes: [128]      # 2 s @ 64 Hz
+window_overlap: 0.5
+canonicalize_orientation: true   # xoay trọng lực trung bình của mỗi bản ghi -> -x (khắc phục độ tản mác khi gắn, vd đối tượng 6)
+
+# --- Kiến trúc mô hình ---
+# TCN 4 khối với dilation 1/2/4/8, kernel 3 -> trường tiếp nhận 61 mẫu (~0.95 s).
+num_inputs: 9            # linear_acc[3] + gravity[3] + gyro[3]
+num_classes: 2
+num_channels: [32, 64, 96, 128]
+kernel_size: 3
+dropout: 0.3
+
+# --- Huấn luyện ---
+seed: 42
+batch_size: 64
+epochs: 50
+learning_rate: 0.001
+weight_decay: 0.0001
+class_weights: [0.2, 0.8]
+focal_gamma: 2.0
+early_stop_patience: 10
+lr_patience: 5
+num_workers: 0
+
+# --- Điều chuẩn / đầu ra dense ---
+drop_path: 0.1
+use_se: true
+dense_loss_weight: 0.5
+ema_decay: 0.99          # 0.999 quá chậm ở đây (~78 bước/epoch): bản EMA shadow đứng yên
+                         # gần giá trị khởi tạo -> trọng số đã lưu chỉ đạt mức ngẫu nhiên. Xem decision_log 2026-06-17.
+
+# --- Tăng cường dữ liệu ---
+rotation_max_deg: 15.0
+rotation_prob: 0.5
+
+# --- Hậu xử lý ở khâu suy luận ---
+smooth_window: 1       # đi thẳng qua; mọi phép trung bình @1 Hz đều xóa các episode ~4 s (lựa chọn thắng cuộc của đợt quét)
+hysteresis_low: 0.55   # band = high-low = 0.05 (thắng đợt quét 64 Hz)
+hysteresis_high: 0.6
+
+# --- Cloud / runtime ---
+use_amp: true
+device: auto             # auto | cpu | cuda

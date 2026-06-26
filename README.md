@@ -190,9 +190,7 @@ pytest                             # chạy toàn bộ kiểm thử
 
 ## 8. Tài liệu & nguồn dữ liệu
 
-- **Báo cáo kỹ thuật:** [reports/bao-cao.md](reports/bao-cao.md)
-- **Slide thuyết trình:** [reports/slide.md](reports/slide.md)
-- **Bảng thuật ngữ Anh–Việt:** [reports/thuat-ngu.md](reports/thuat-ngu.md)
+- **Báo cáo đồ án (Project II):** [reports/BaoCao_DoAnII_FoG_IT3930.docx](reports/BaoCao_DoAnII_FoG_IT3930.docx)
 
 Dữ liệu: [Stanford NMBL IMU FoG Detection Repository](https://github.com/stanfordnmbl/imu-fog-detection)
 (giấy phép BSD-3-Clause — xem [`DATA_LICENSE`](DATA_LICENSE)). Mọi công lao thu thập và công bố
